@@ -23,6 +23,7 @@ jobs:
         uses: actions/ai-inference@v3
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTIONS_STEP_DEBUG: true
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
