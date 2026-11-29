@@ -18,12 +18,21 @@ jobs:
       - name: Install Copilot CLI
         run: npm install --global @github/copilot
 
+      - name: Verify Copilot authentication
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$COPILOT_GITHUB_TOKEN" ]; then
+            echo "Missing COPILOT_GITHUB_TOKEN repository secret."
+            echo "Create a fine-grained GitHub PAT with Copilot access and add it as COPILOT_GITHUB_TOKEN."
+            exit 1
+          fi
+
       - name: AI Inference
         id: ai-response
         uses: actions/ai-inference@v3
         env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ACTIONS_STEP_DEBUG: true
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
