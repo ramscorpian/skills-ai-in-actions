@@ -3,59 +3,31 @@ on:
   workflow_dispatch:
 
 permissions:
-  models: read
+  contents: read
   
 jobs:
   ask-ai:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install Copilot CLI
+        run: npm install --global @github/copilot
+
       - name: AI Inference
         id: ai-response
+        uses: actions/ai-inference@v3
         env:
-          GH_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-
-          response_file=$(mktemp)
-          trap 'rm -f "$response_file"' EXIT
-
-          request='{
-            "messages": [
-              {
-                "role": "system",
-                "content": "You are a helpful assistant"
-              },
-              {
-                "role": "user",
-                "content": "Give me a programming joke."
-              }
-            ],
-            "model": "openai/gpt-4o",
-            "max_tokens": 200
-          }'
-
-          curl --fail-with-body --retry 3 --retry-all-errors --retry-delay 5 \
-            --header "Authorization: Bearer ${GH_MODELS_TOKEN}" \
-            --header "Accept: application/vnd.github+json" \
-            --header "Content-Type: application/json" \
-            --header "X-GitHub-Api-Version: 2022-11-28" \
-            --data "$request" \
-            --output "$response_file" \
-            https://models.github.ai/inference/chat/completions
-
-          if ! jq -e '.choices[0].message.content | type == "string" and length > 0' "$response_file" >/dev/null; then
-            echo "GitHub Models returned a non-chat-completion response:"
-            cat "$response_file"
-            exit 1
-          fi
-
-          jq -r '.choices[0].message.content' "$response_file" > /tmp/ai-response.txt
-          {
-            echo 'response<<EOF'
-            cat /tmp/ai-response.txt
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
+          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Give me a programming joke.
+          model: gpt-4.1
 
       - name: Display AI Response
         run: |
