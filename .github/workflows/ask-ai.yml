@@ -30,14 +30,22 @@ jobs:
 
       - name: AI Inference
         id: ai-response
-        uses: actions/ai-inference@v3
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          prompt: |
-            Give me a programming joke.
-          model: gpt-4.1
+        run: |
+          set -euo pipefail
+          stderr_file=$(mktemp)
+          trap 'rm -f "$stderr_file"' EXIT
+          if ! copilot -p "Give me a programming joke." -s --no-ask-user --model gpt-4.1 > /tmp/ai-response.txt 2>"$stderr_file"; then
+            echo "Copilot CLI authentication or model request failed:"
+            cat "$stderr_file"
+            exit 1
+          fi
+          {
+            echo 'response<<EOF'
+            cat /tmp/ai-response.txt
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Display AI Response
         run: |
