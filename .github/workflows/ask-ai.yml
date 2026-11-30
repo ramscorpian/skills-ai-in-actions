@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           stderr_file=$(mktemp)
           trap 'rm -f "$stderr_file"' EXIT
-          if ! copilot -p "Give me a programming joke." -s --no-ask-user --model gpt-4.1 > /tmp/ai-response.txt 2>"$stderr_file"; then
+          if ! copilot -p "Give me a programming joke." -s --no-ask-user > /tmp/ai-response.txt 2>"$stderr_file"; then
             echo "Copilot CLI authentication or model request failed:"
             cat "$stderr_file"
             exit 1
